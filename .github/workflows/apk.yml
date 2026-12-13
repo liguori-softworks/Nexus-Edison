@@ -27,14 +27,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Scarica i file del repository
+        uses: actions/checkout@v4
+
+      - name: Node.js 20
+        uses: actions/setup-node@v4
         with:
           node-version: 20
-      - uses: actions/setup-java@v4
+
+      - name: Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+
       - name: Sistema le cartelle
         run: |
           mkdir -p www resources scripts
@@ -45,38 +51,51 @@ jobs:
           if [ -f resources/icon.png ] && [ ! -f resources/icon-only.png ]; then cp resources/icon.png resources/icon-only.png; fi
           if [ -f scarica-carte.mjs ]; then cp scarica-carte.mjs scripts/; fi
           test -f www/index.html || (echo "Manca index.html: caricalo nel repository" && exit 1)
+          ls -la www resources
+
       - name: Installa Capacitor
         run: npm install --no-audit --no-fund
+
       - name: Immagini delle carte dentro l'app (offline)
         if: ${{ github.event_name == 'push' || inputs.offline }}
         run: node scripts/scarica-carte.mjs
+
       - name: Crea il progetto Android
         run: npx cap add android
+
       - name: Solo verticale
         run: |
-          sed -i 's/<activity$/<activity android:screenOrientation="portrait"/; s/<activity /<activity android:screenOrientation="portrait" /' android/app/src/main/AndroidManifest.xml
+          sed -i '0,/<activity/s//<activity android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
           grep -q 'screenOrientation="portrait"' android/app/src/main/AndroidManifest.xml
+
       - name: Icona e schermata di avvio
         continue-on-error: true
         run: npx capacitor-assets generate --android --iconBackgroundColor "#f4f5f8" --splashBackgroundColor "#f4f5f8"
+
       - name: Copia il gioco nell'app
         run: npx cap sync android
+
       - name: Compila l'APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
+
       - name: Rinomina l'APK
         run: |
           V=$(node -p "require('./package.json').version")
           cp android/app/build/outputs/apk/debug/app-debug.apk "Nexus-Edison-v$V.apk"
           echo "APK=Nexus-Edison-v$V.apk" >> "$GITHUB_ENV"
           echo "VER=$V" >> "$GITHUB_ENV"
-      - uses: actions/upload-artifact@v4
+
+      - name: Salva l'APK tra gli Artifacts
+        uses: actions/upload-artifact@v4
         with:
           name: Nexus-Edison-APK
           path: ${{ env.APK }}
-      - uses: softprops/action-gh-release@v2
+
+      - name: Pubblica l'APK nelle Releases
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
           name: Nexus Edison v${{ env.VER }} (build ${{ github.run_number }})
