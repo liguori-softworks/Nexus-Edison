@@ -1,0 +1,12 @@
+{
+  "appId": "it.liguorisoftworks.nexusedison",
+  "appName": "Nexus Edison",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#F4F5F8",
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

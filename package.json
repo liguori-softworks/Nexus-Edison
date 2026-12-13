@@ -1,0 +1,22 @@
+{
+  "name": "nexus-edison-apk",
+  "private": true,
+  "version": "4.2.16",
+  "description": "Nexus \u00b7 Formato Edison \u2014 involucro Capacitor per l'APK Android (progetto personale)",
+  "scripts": {
+    "android:add": "npx cap add android",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android",
+    "apk:debug": "npx cap sync android && cd android && ./gradlew assembleDebug",
+    "icons": "capacitor-assets generate --android --iconBackgroundColor \"#f4f5f8\"",
+    "carte": "node scripts/scarica-carte.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/assets": "^3.0.5"
+  }
+}
