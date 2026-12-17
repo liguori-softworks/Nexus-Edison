@@ -1,3 +1,6 @@
+# Crea l'APK Android di Nexus · Formato Edison sui server di GitHub (progetto personale).
+# Parte da solo quando carichi un nuovo index.html, oppure a mano da Actions › "Crea APK" › Run workflow.
+# L'APK si scarica dalla pagina Releases del repository (oppure dagli Artifacts dell'esecuzione).
 name: Crea APK
 
 on:
@@ -41,7 +44,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Sistema le cartelle
+      - name: Sistema le cartelle (funziona sia con i file tutti insieme sia con il kit a cartelle)
         run: |
           mkdir -p www resources scripts
           if [ -f index.html ]; then cp index.html www/index.html; fi
@@ -75,6 +78,19 @@ jobs:
       - name: Copia il gioco nell'app
         run: npx cap sync android
 
+      - name: Chiave di firma fissa (gli aggiornamenti si installano sopra la versione precedente)
+        run: |
+          mkdir -p ~/.android
+          if [ -f firma/debug.keystore ]; then
+            cp firma/debug.keystore ~/.android/debug.keystore
+          else
+            keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            mkdir -p firma && cp ~/.android/debug.keystore firma/debug.keystore
+            git config user.name "github-actions" && git config user.email "actions@github.com"
+            git add firma/debug.keystore && git commit -m "Chiave di firma fissa per gli aggiornamenti dell'APK [skip ci]" && git push || true
+          fi
+
       - name: Compila l'APK
         working-directory: android
         run: |
@@ -94,7 +110,7 @@ jobs:
           name: Nexus-Edison-APK
           path: ${{ env.APK }}
 
-      - name: Pubblica l'APK nelle Releases
+      - name: Pubblica l'APK nelle Releases (download diretto anche da telefono)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
