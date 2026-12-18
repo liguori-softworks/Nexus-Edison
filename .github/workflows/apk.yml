@@ -19,6 +19,7 @@ on:
       - "resources/**"
       - "carte-ids.json"
       - "capacitor.config.json"
+      - "MainActivity.java"
       - "package.json"
       - ".github/workflows/apk.yml"
 
@@ -70,6 +71,18 @@ jobs:
         run: |
           sed -i '0,/<activity/s//<activity android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
           grep -q 'screenOrientation="portrait"' android/app/src/main/AndroidManifest.xml
+
+      - name: Schermo intero (il gioco va anche sotto i tasti di navigazione e il foro della fotocamera)
+        run: |
+          F=$(find android/app/src/main/java -name MainActivity.java | head -1)
+          if [ -f MainActivity.java ]; then
+            PKG=$(grep -m1 '^package ' "$F")
+            cp MainActivity.java "$F"
+            sed -i "1s/^package .*/$PKG/" "$F"
+            grep -q 'LAYOUT_IN_DISPLAY_CUTOUT_MODE' "$F"
+          else
+            echo "MainActivity.java non trovato: l'app resta senza schermo intero"
+          fi
 
       - name: Icona e schermata di avvio
         continue-on-error: true
