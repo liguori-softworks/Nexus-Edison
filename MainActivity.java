@@ -5,6 +5,9 @@ package it.liguorisoftworks.nexusedison;
 // fotocamera. Le barre di sistema restano nascoste e ricompaiono solo scorrendo dal bordo.
 // Lo spazio occupato dal foro della fotocamera viene passato al gioco (variabili CSS --nx-cut-*),
 // così i pulsanti in alto non finiscono sotto la fotocamera.
+// v0.9.3: lo zoom del testo della WebView resta al 100% anche se nelle impostazioni di Android il carattere è
+// più piccolo o più grande. Altrimenti i testi scritti dal gioco (ATK/DEF, tipo, effetto) cambiano dimensione
+// rispetto alla cornice delle carte, dove "ATK/" e "DEF/" sono parte dell'immagine.
 
 import android.graphics.Color;
 import android.os.Build;
@@ -41,6 +44,7 @@ public class MainActivity extends BridgeActivity {
             }
         });
         super.onCreate(savedInstanceState);
+        fixTextZoom();
         fullScreen();
         View decor = getWindow().getDecorView();
         ViewCompat.setOnApplyWindowInsetsListener(decor, (v, insets) -> {
@@ -53,6 +57,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onResume() {
         super.onResume();
+        fixTextZoom();
         fullScreen();
         sendCutout();
     }
@@ -78,6 +83,12 @@ public class MainActivity extends BridgeActivity {
         WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
         controller.hide(WindowInsetsCompat.Type.systemBars());
         controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+    }
+
+    private void fixTextZoom() {
+        if (getBridge() == null) return;
+        WebView wv = getBridge().getWebView();
+        if (wv != null) wv.getSettings().setTextZoom(100);
     }
 
     private void readCutout(WindowInsetsCompat insets) {
