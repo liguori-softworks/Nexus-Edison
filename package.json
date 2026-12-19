@@ -1,8 +1,8 @@
 {
   "name": "nexus-edison-apk",
   "private": true,
-  "version": "0.9.4-hotfix2",
-  "description": "Nexus \u00b7 Formato Edison \u2014 involucro Capacitor per l'APK Android (progetto personale)",
+  "version": "0.9.4-hotfix3",
+  "description": "Nexus · Formato Edison — involucro Capacitor per l'APK Android (progetto personale)",
   "scripts": {
     "android:add": "npx cap add android",
     "android:sync": "npx cap sync android",
@@ -13,7 +13,8 @@
   },
   "dependencies": {
     "@capacitor/android": "^6.1.2",
-    "@capacitor/core": "^6.1.2"
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/preferences": "^6.0.3"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.1.2",
