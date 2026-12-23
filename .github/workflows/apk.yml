@@ -18,10 +18,16 @@ on:
       - "*.png"
       - "resources/**"
       - "carte-ids.json"
+      - "migliora-artwork.py"
       - "capacitor.config.json"
       - "MainActivity.java"
       - "package.json"
       - ".github/workflows/apk.yml"
+
+# un nuovo caricamento sostituisce la build ancora in corso
+concurrency:
+  group: crea-apk
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -29,7 +35,7 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 240
     steps:
       - name: Scarica i file del repository
         uses: actions/checkout@v4
@@ -53,7 +59,9 @@ jobs:
             if [ -f "$f" ]; then cp "$f" resources/; fi
           done
           if [ -f resources/icon.png ] && [ ! -f resources/icon-only.png ]; then cp resources/icon.png resources/icon-only.png; fi
-          if [ -f scarica-carte.mjs ]; then cp scarica-carte.mjs scripts/; fi
+          for f in scarica-carte.mjs migliora-artwork.py; do
+            if [ -f "$f" ]; then cp "$f" scripts/; fi
+          done
           test -f www/index.html || (echo "Manca index.html: caricalo nel repository" && exit 1)
           ls -la www resources
 
@@ -63,6 +71,29 @@ jobs:
       - name: Immagini delle carte dentro l'app (offline)
         if: ${{ github.event_name == 'push' || inputs.offline }}
         run: node scripts/scarica-carte.mjs
+
+      # Ingrandisce gli artwork con Real-ESRGAN: la prima volta è lungo, poi si riprendono dall'APK precedente.
+      # Restano solo dentro l'app; se qualcosa va storto l'APK esce con le immagini di prima.
+      - name: Artwork in alta qualità (la prima volta 1-2 ore)
+        if: ${{ github.event_name == 'push' || inputs.offline }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f scripts/migliora-artwork.py ]; then echo "migliora-artwork.py non caricato: passaggio saltato"; exit 0; fi
+          T=/tmp/artwork; mkdir -p $T/prima $T/modello
+          for tag in $(gh release list --limit 6 --json tagName --jq '.[].tagName' || true); do
+            rm -f $T/prima/*
+            gh release download "$tag" --pattern '*.apk' --dir $T/prima || continue
+            if unzip -l $T/prima/*.apk | grep -q 'carte/hd/pronti.json'; then echo "Riprendo gli artwork da $tag"; break; fi
+            rm -f $T/prima/*
+          done
+          curl -fsSL --retry 4 -o $T/m.zip https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-ubuntu.zip
+          echo "e5aa6eb131234b87c0c51f82b89390f5e3e642b7b70f2b9bbe95b6a285a40c96  $T/m.zip" | sha256sum -c -
+          unzip -qo -j $T/m.zip 'models/realesrgan-x4plus-anime.*' -d $T/modello
+          python3 -m venv $T/py
+          $T/py/bin/pip install --quiet numpy opencv-python-headless ncnn
+          $T/py/bin/python scripts/migliora-artwork.py www/carte $T/modello $T/prima 150
 
       - name: Crea il progetto Android
         run: npx cap add android
