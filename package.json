@@ -1,7 +1,7 @@
 {
   "name": "nexus-edison-apk",
   "private": true,
-  "version": "0.9.5-hotfix1",
+  "version": "0.9.5-hotfix2",
   "description": "Nexus · Formato Edison — involucro Capacitor per l'APK Android (progetto personale)",
   "scripts": {
     "android:add": "npx cap add android",
