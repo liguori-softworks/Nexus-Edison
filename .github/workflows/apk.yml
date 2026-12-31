@@ -1,5 +1,5 @@
 # Crea l'APK Android di Nexus · Formato Edison sui server di GitHub (progetto personale).
-# Parte da solo quando carichi un nuovo index.html, oppure a mano da Actions › "Crea APK" › Run workflow.
+# Parte da solo quando carichi un nuovo index.html o nexus-dati.js, oppure a mano da Actions › "Crea APK" › Run workflow.
 # L'APK si scarica dalla pagina Releases del repository (oppure dagli Artifacts dell'esecuzione).
 name: Crea APK
 
@@ -14,6 +14,7 @@ on:
     branches: [main, master]
     paths:
       - "index.html"
+      - "nexus-dati.js"
       - "www/index.html"
       - "*.png"
       - "resources/**"
@@ -55,6 +56,8 @@ jobs:
         run: |
           mkdir -p www resources scripts
           if [ -f index.html ]; then cp index.html www/index.html; fi
+          # carte Overframe, Champions Pack e musica di Battle Royale: stanno in un file a parte, accanto a index.html
+          if [ -f nexus-dati.js ]; then cp nexus-dati.js www/nexus-dati.js; else echo "::warning::Manca nexus-dati.js: l'app funziona, ma senza Overframe, Champions Pack e musica di Battle Royale"; fi
           for f in icon.png icon-only.png icon-foreground.png icon-background.png splash.png splash-dark.png; do
             if [ -f "$f" ]; then cp "$f" resources/; fi
           done
