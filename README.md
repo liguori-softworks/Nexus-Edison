@@ -18,7 +18,7 @@
 
 ## Il gioco
 
-- **291 carte** del formato Edison, con testi in italiano ed effetti pre-errata
+- **293 carte** del formato Edison, con testi in italiano ed effetti pre-errata
 - **Battle Royale**: una mappa animata con 15 sfidanti da battere e due Mercanti con cui comprare e vendere carte
 - **5 pacchetti** da aprire, con rarità fino a Ghost Rare e Overframe
 - **Collezione ed editor** per creare fino a 3 mazzi
