@@ -5,7 +5,9 @@ import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const WWW = path.join(ROOT, 'www');
-const ids = JSON.parse(fs.readFileSync(path.join(ROOT, 'carte-ids.json'), 'utf8'));
+// i codici delle carte sono scritti dentro index.html (dalla v0.9.8); carte-ids.json serve solo per le versioni precedenti
+const dentro = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8').match(/id="nx-ids"[^>]*>(\[[\d,]+\])</);
+const ids = JSON.parse(dentro ? dentro[1] : fs.readFileSync(path.join(ROOT, 'carte-ids.json'), 'utf8'));
 const KINDS = {
   full: (id) => `https://images.ygoprodeck.com/images/cards/${id}.jpg`,
   small: (id) => `https://images.ygoprodeck.com/images/cards_small/${id}.jpg`,
@@ -54,7 +56,8 @@ if (falliti.length) console.log('Non disponibili (il gioco userà la versione on
 // attiva le copie locali nell'index.html (una sola volta)
 const idx = path.join(WWW, 'index.html');
 let html = fs.readFileSync(idx, 'utf8');
-const FLAG = '<script>window.__NX_LOCAL_CARDS__=true</script>';
+// elenco delle carte presenti nell'app: quelle aggiunte in seguito dall'aggiornamento automatico si caricano online
+const FLAG = `<script>window.__NX_LOCAL_CARDS__=true;window.__NX_LOCAL_IDS__=${JSON.stringify(ids)}</script>`;
 if (!html.includes('__NX_LOCAL_CARDS__=true')) {
   html = html.replace(/<head>/i, `<head>\n    ${FLAG}`);
   fs.writeFileSync(idx, html);
